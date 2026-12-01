@@ -13,8 +13,8 @@ public class ChatController {
 
     private final ChatClient chatClient;
 
-    public ChatController(final ChatClient.Builder builder) {
-        this.chatClient = builder.build();
+    public ChatController(final ChatClient chatClient) {
+        this.chatClient = chatClient.mutate().build();
     }
 
     /**
