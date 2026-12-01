@@ -7,3 +7,8 @@ spring:
       chat:
         model: llama3.1:8b
         temperature: 0.2
+  datasource:
+    url:
+      jdbc:
+        h2:
+          file: ./data/sessions
