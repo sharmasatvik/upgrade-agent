@@ -11,10 +11,7 @@
     <groupId>com.springai</groupId>
     <artifactId>upgrade-agent</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <properties>
-        <java.version>21</java.version>
-        <spring-ai.version>2.1.0</spring-ai.version>
-    </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -42,6 +39,17 @@
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Simple Vector Store for RAG -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-vector-store</artifactId>
+        </dependency>
+        <!-- Reads pom.xml files into a Java object model -->
+        <dependency>
+            <groupId>org.apache.maven</groupId>
+            <artifactId>maven-model</artifactId>
+            <version>${maven-model.version}</version>
+        </dependency>
     </dependencies>
     <dependencyManagement>
         <dependencies>
@@ -54,6 +62,12 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
+
+    <properties>
+        <java.version>21</java.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
+        <maven-model.version>3.9.9</maven-model.version>
+    </properties>
 
     <build>
         <plugins>
