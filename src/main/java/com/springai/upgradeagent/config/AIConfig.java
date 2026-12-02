@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
  * Config class to pass context to the agent before starting the migration.
  */
 @Configuration
-public class AiConfig {
+public class AIConfig {
 
     /**
      * The prompt to send to the agent before starting the work.
