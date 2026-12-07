@@ -1,4 +1,4 @@
-package workspace;
+package com.springai.upgradeagent.workspace;
 
 import java.nio.file.Path;
 

@@ -47,7 +47,7 @@ public class DockerSandbox {
                         "--cpus", "4",
                         "-v", repo.toAbsolutePath() + ":/workspace",
                         "-v", agentProperties.mavenCacheVolume() + ":/root/.m2",
-                        "-w", "/workspace",
+                        "-w", "/com/springai/upgradeagent/workspace",
                         agentProperties.mavenImage(),
                         "mvn", "-B", "-ntp"));
 

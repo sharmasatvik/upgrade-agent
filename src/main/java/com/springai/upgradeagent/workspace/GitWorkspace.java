@@ -4,7 +4,6 @@ import com.springai.upgradeagent.config.AgentProperties;
 import com.springai.upgradeagent.exec.CommandResult;
 import com.springai.upgradeagent.exec.CommandRunner;
 import org.springframework.stereotype.Component;
-import workspace.Workspace;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
