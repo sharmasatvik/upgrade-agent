@@ -18,12 +18,11 @@ public class EditApplier {
      * Hacking</b> where the LLM will delete the test case
      * just to make the build pass.
      */
-    private static int count(final String text) {
+    private static int count(String text, String token) {
         int n = 0;
-        for (int i = text.indexOf("@Test"); i >= 0; i = text.indexOf("@Test", i + 1)) {
+        for (int i = text.indexOf(token); i >= 0; i = text.indexOf(token, i + 1)) {
             n++;
         }
-
         return n;
     }
 
@@ -73,18 +72,28 @@ public class EditApplier {
                 return ApplyResult.rejected("an edit had empty search text");
             }
 
-            if (count(replace) < count(search)) {
+            if (search.equals(replace)) {
+                return ApplyResult.rejected("search and replace are identical" +
+                        ", so the edit changes nothing");
+            }
+
+            if (count(replace, "@Test") < count(search, "@Test")) {
                 return ApplyResult.rejected("removing tests is not allowed");
             }
 
             final var first = content.indexOf(search);
 
             if (first < 0) {
-                return ApplyResult.rejected("search text not found in the file: " + shorten(search));
+                // clearer feedback when search isn't found
+                return ApplyResult.rejected("search text not found in the file" +
+                        ". \"search\" must contain only the CURRENT text, copied" +
+                        " exactly; the new text goes in \"replace\". You sent: " +
+                        shorten(search));
             }
 
             if (content.indexOf(search, first + 1) >= 0) {
-                return ApplyResult.rejected("search text appears more than once; include more context: " + shorten(search));
+                return ApplyResult.rejected("search text appears more than " +
+                        "once; include more context: " + shorten(search));
             }
 
             content = content.substring(0, first) + replace + content.substring(first + search.length());

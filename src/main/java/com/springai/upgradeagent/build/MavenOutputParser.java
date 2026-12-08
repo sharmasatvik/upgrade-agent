@@ -4,9 +4,9 @@ import com.springai.upgradeagent.exec.CommandResult;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 import static com.springai.upgradeagent.build.BuildResult.Status.*;
@@ -54,7 +54,7 @@ public class MavenOutputParser {
                                 .lines()
                                 .toList();
 
-        Set<CompileError> errors = new LinkedHashSet<>();
+        Map<String, CompileError> errors = new LinkedHashMap<>();
 
         for (int i = 0; i < lines.size(); i++) {
             final var matcher = COMPILE_ERROR.matcher(lines.get(i));
@@ -68,12 +68,13 @@ public class MavenOutputParser {
                 message.append(" | ").append(lines.get(j).trim());
             }
 
-            errors.add(new CompileError(matcher.group(1), Integer.parseInt(matcher.group(2))
-                    , Integer.parseInt(matcher.group(3)), message.toString()));
+            errors.putIfAbsent(matcher.group(1) + ":" + matcher.group(2) + ":" + matcher.group(3)
+                    , new CompileError(matcher.group(1), Integer.parseInt(matcher.group(2))
+                            , Integer.parseInt(matcher.group(3)), message.toString()));
         }
 
         if (!errors.isEmpty()) {
-            return new BuildResult(BuildResult.Status.COMPILE_ERROR, List.copyOf(errors), List.of(), tail);
+            return new BuildResult(BuildResult.Status.COMPILE_ERROR, List.copyOf(errors.values()), List.of(), tail);
         }
 
         final var output = String.join("\n", lines);

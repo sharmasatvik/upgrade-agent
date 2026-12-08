@@ -128,7 +128,12 @@ public class FixLoop {
                         + "). Make sure \"replace\" is complete, valid Java."
                         : "the edit applied, but the build was not better ("
                         + after.status() + ", " + after.problemCount() + " problems). Try a different fix.");
-                history.add("#%d %s: no improvement, reverted".formatted(iteration, target.file()));
+                history.add("#%d %s: no improvement (%s, %d problems), reverted. Tried: %s Edits: %s".formatted(iteration
+                        , target.file()
+                        , after.status()
+                        , after.problemCount()
+                        , fix.explanation()
+                        , fix.edits()));
                 if (++withoutProgress >= MAX_ATTEMPTS_WITHOUT_PROGRESS) break;
             }
         }
