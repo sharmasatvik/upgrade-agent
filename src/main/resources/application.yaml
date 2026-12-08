@@ -20,7 +20,7 @@ spring:
 agent:
   work-dir: C:/Self/agent-work
   maven-image: maven:3.9-eclipse-temurin-21
-  maven-cache-volum: upgrade-agent-m2
+  maven-cache-volume: upgrade-agent-m2
   maven-extra-args: [ ]
   build-timeout: 15m
   max-fix-iterations: 10
