@@ -29,6 +29,8 @@ public class CodeFixer {
             - Keep edits as small as possible. Do not reformat or rewrite unrelated code.
             - Never delete or disable a test to make the build pass.
             - Only use APIs you are sure exist in the versions above.
+            - If an import or annotation no longer exists and the code does not need it,
+              remove it instead of inventing a replacement.
             """;
 
     private static final String USER_TEMPLATE = """
