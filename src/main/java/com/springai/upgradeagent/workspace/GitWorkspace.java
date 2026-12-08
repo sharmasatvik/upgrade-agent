@@ -116,6 +116,10 @@ public class GitWorkspace {
         git(repo, "clean", "-fdq");
     }
 
+    public String diffStat(Path repo, String fromCommit) {
+        return git(repo, "diff", "--stat", fromCommit, "HEAD").output();
+    }
+
     private CommandResult git(final Path dir, final String... args) {
         List<String> command = new ArrayList<>();
         command.add("git");
