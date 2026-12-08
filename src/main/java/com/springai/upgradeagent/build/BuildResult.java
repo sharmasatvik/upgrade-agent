@@ -15,6 +15,22 @@ public record BuildResult(Status status
         , List<TestFailure> testFailures
         , String outputTail) {
 
+    private static final List<String> SYNTAX_MARKERS = List.of(
+            "<identifier> expected", "';' expected", "')' expected", "illegal start of",
+            "class, interface, enum, or record expected", "reached end of file while parsing",
+            "unclosed", "not a statement");
+
+    /**
+     * Returns whether the file has syntax errors.
+     *
+     * @return {@code true} if the file has syntax errors, {@code false}
+     * otherwise.
+     */
+    public boolean hasSyntaxErrors() {
+        return compileErrors.stream()
+                            .anyMatch(e -> SYNTAX_MARKERS.stream().anyMatch(e.message()::contains));
+    }
+
     /**
      * Returns whether the build was successful or not.
      *
