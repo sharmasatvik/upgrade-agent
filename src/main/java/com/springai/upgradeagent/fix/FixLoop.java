@@ -123,10 +123,12 @@ public class FixLoop {
                 withoutProgress = 0;
             } else {
                 git.discardChanges(repo);
-                feedback.put(target.file(), "the edit applied, but the build was not better ("
+                feedback.put(target.file(), after.hasSyntaxErrors()
+                        ? "your edit broke the Java syntax (" + after.compileErrors().getFirst().message()
+                        + "). Make sure \"replace\" is complete, valid Java."
+                        : "the edit applied, but the build was not better ("
                         + after.status() + ", " + after.problemCount() + " problems). Try a different fix.");
                 history.add("#%d %s: no improvement, reverted".formatted(iteration, target.file()));
-
                 if (++withoutProgress >= MAX_ATTEMPTS_WITHOUT_PROGRESS) break;
             }
         }
@@ -176,6 +178,10 @@ public class FixLoop {
     private boolean madeProgress(final BuildResult before
             , final BuildResult after
             , final String file) {
+        if (after.hasSyntaxErrors() && !before.hasSyntaxErrors()) {
+            return false;   // a parse error hides every other error
+        }
+
         if (after.isBetterThan(before)) {
             return true;
         }
