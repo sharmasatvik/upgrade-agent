@@ -36,13 +36,13 @@ public class OpenRewriteStep {
      *
      * @return The result.
      */
-    public CommandResult appy(final Path repo) {
-        final var result = dockerSandbox.mvnRun(repo, List.of(
-                "-U"
-                , PLUGIN
-                , "-Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-spring:RELEASE"
-                , "-Drewrite.activeRecipes=" + String.join(",", RECIPES)
-        ));
+    public CommandResult apply(final Path repo) {
+        final var result = dockerSandbox.mvnRun(repo
+                , List.of("-U"
+                        , PLUGIN
+                        , "-Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-spring:RELEASE"
+                        , "-Drewrite.activeRecipes=" + String.join(",", RECIPES)
+                ));
 
         if (!result.success()) {
             throw new IllegalStateException("OpenRewrite failed:\n" + result.tail(60));
