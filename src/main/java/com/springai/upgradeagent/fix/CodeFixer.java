@@ -1,5 +1,6 @@
 package com.springai.upgradeagent.fix;
 
+import com.springai.upgradeagent.knowledge.MigrationKnowledge;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -43,12 +44,18 @@ public class CodeFixer {
             
             Content of the file. Line numbers are shown for reference only and are not part of the file:
             {source}
+            
+            Notes from the official Spring Boot migration guides (use them only if they are relevant):
+            {references}
             """;
 
     private final ChatClient chatClient;
+    private final MigrationKnowledge migrationKnowledge;
 
-    public CodeFixer(final ChatClient chatClient) {
+    public CodeFixer(final ChatClient chatClient
+            , final MigrationKnowledge migrationKnowledge) {
         this.chatClient = chatClient;
+        this.migrationKnowledge = migrationKnowledge;
     }
 
     /**
@@ -116,6 +123,7 @@ public class CodeFixer {
                                                    .param("feedback", feedback == null
                                                            ? ""
                                                            : "Your previous attempt failed: " + feedback)
+                                                   .param("references", migrationKnowledge.lookup(target.problems()))
                                                    .param("source", numbered(source, target.lines())))
                                        .call()
                                        .responseEntity(FileFix.class, spec -> spec.useProviderStructuredOutput()
