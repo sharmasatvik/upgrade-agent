@@ -1,0 +1,9 @@
+==== Hibernate 7: GenerationTime removed
+`org.hibernate.annotations.GenerationTime` was removed in Hibernate 7, and
+`@Generated` no longer takes a `GenerationTime` value.
+Error: "cannot find symbol: class GenerationTime" or "cannot find symbol: method value()"
+on `org.hibernate.annotations.Generated`.
+Fix: on an `@Id` that also has `@GeneratedValue`, `@Generated` is not needed.
+Delete the `@Generated(...)` line and the imports of
+`org.hibernate.annotations.Generated` and `org.hibernate.annotations.GenerationTime`.
+Elsewhere, use `@Generated(event = EventType.INSERT)` with `import org.hibernate.generator.EventType;`.
