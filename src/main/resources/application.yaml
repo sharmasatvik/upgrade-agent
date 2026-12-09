@@ -25,5 +25,5 @@ agent:
   build-timeout: 15m
   max-fix-iterations: 10
   rag-enabled: true
-  guides-dir: C:/Self/docs/spring-boot.wiki/releasenotes
+  guides-dir: ./knowledge
   vector-store-file: ./data/migration-guides.json
