@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: upgrade-agent
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: llama3.1:8b
+        temperature: 0.0
+        num-ctx: 8192
+        keep-alive: 30m
+      embedding:
+        model: nomic-embed-text
+  datasource:
+    url:
+      jdbc:
+        h2:
+          file: ./data/sessions
+
+agent:
+  work-dir: C:/Self/agent-work
+  maven-image: maven:3.9-eclipse-temurin-21
+  maven-cache-volume: upgrade-agent-m2
+  maven-extra-args: [ ]
+  build-timeout: 15m
+  max-fix-iterations: 10
+  rag-enabled: true
+  guides-dir: ./knowledge
+  vector-store-file: ./data/migration-guides.json
