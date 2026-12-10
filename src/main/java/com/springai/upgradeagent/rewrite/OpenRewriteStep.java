@@ -17,7 +17,7 @@ import java.util.List;
 @Component
 public class OpenRewriteStep {
 
-    static final String PLUGIN = "org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run";
+    static final String PLUGIN = "org.openrewrite.maven:rewrite-maven-plugin:6.46.1:runNoFork";
 
     static final List<String> RECIPES = List.of(
             "org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0"
