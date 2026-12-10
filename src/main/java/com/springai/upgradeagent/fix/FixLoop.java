@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
@@ -65,7 +66,7 @@ public class FixLoop {
         while (!current.success() && iteration < agentProperties.maxFixIterations()) {
             iteration++;
 
-            final var next = pickTarget(current);
+            final var next = pickTarget(repo, current);
 
             if (next.isEmpty()) {
                 history.add(("Stopped: %s needs human intervention (see the" +
@@ -152,11 +153,12 @@ public class FixLoop {
                 , history);
     }
 
-    private Optional<FixTarget> pickTarget(final BuildResult build) {
+    private Optional<FixTarget> pickTarget(final Path repo, final BuildResult build) throws IOException {
         return switch (build.status()) {
             case COMPILE_ERROR -> {
                 final var file = build.compileErrors().getFirst().file();
-                final var inFile = build.compileErrors().stream()
+                final var inFile = build.compileErrors()
+                                        .stream()
                                         .filter(e -> e.file().equals(file)).toList();
                 yield Optional.of(new FixTarget(file
                         , inFile.stream().map(e -> "line " + e.line() + ": " + e.message()).toList()
@@ -164,7 +166,22 @@ public class FixLoop {
             }
             case POM_ERROR -> Optional.of(new FixTarget("pom.xml", List.of(build.outputTail()), List.of()));
 
-            default -> Optional.empty();   // TEST_FAILURE/UNKNOWN/TIMEOUT: a human intervention required.
+            case TEST_FAILURE -> {
+                final var first = build.testFailures().getFirst();
+                final var testFile = findTestFile(repo, first.testClass());
+                if (testFile.isEmpty()) {
+                    yield Optional.empty();   // can't locate the test, so a human needs to look
+                }
+                final var inClass = build.testFailures()
+                                         .stream()
+                                         .filter(f -> f.testClass().equals(first.testClass()))
+                                         .toList();
+                yield Optional.of(new FixTarget(testFile.get(),
+                        inClass.stream().map(f -> "test " + f.testMethod() + " failed: " + f.message()).toList(),
+                        List.of()));
+            }
+
+            default -> Optional.empty();   // UNKNOWN/TIMEOUT: a human intervention required.
         };
     }
 
@@ -194,5 +211,33 @@ public class FixLoop {
         return before.status() == COMPILE_ERROR
                 && after.status() == COMPILE_ERROR
                 && after.errorsIn(file) < before.errorsIn(file);
+    }
+
+    /**
+     * Finds a test class's source file under src/test/java.
+     *
+     * @param repo      The working copy
+     * @param testClass The simple class name Surefire reports, e.g.
+     *                  "OwnerControllerTests".
+     *
+     * @return The path relative to the repo with "/" separators, or empty if
+     * not found.
+     *
+     * @throws IOException Tf the folder cannot be searched.
+     */
+    private Optional<String> findTestFile(Path repo, String testClass) throws IOException {
+        Path testRoot = repo.resolve("src/test/java");
+        if (!Files.isDirectory(testRoot)) {
+            return Optional.empty();
+        }
+        try (final var paths = Files.walk(testRoot)) {
+            return paths.filter(p -> p.getFileName()
+                                      .toString()
+                                      .equals(testClass + ".java"))
+                        .map(p -> repo.relativize(p)
+                                      .toString()
+                                      .replace('\\', '/'))
+                        .findFirst();
+        }
     }
 }
