@@ -1,0 +1,10 @@
+https://github.com/sharmasatvik/product-jpa.git
+https://github.com/DavidLyra/library-management-rest-api
+https://github.com/Kikiodazie/MINI-PDF
+https://github.com/skarware/spring-boot-blog-app
+https://github.com/jhonatanaraujo1/java-springboot-boilerplate
+https://github.com/elestio-examples/java
+https://github.com/codertube/spring-boot-ecommerce
+https://github.com/spring-projects/spring-petclinic.git#a5cbb8505a1df3c348c06607933a07fc8c87c222
+https://github.com/bezkoder/spring-boot-spring-security-jwt-authentication.git#e037bf6824b6250dc2a1c09a7cd7793cc41607e3
+https://github.com/bezkoder/spring-boot-data-jpa-mysql.git#75d0e3b13635a9a7a5e5a1c6b02c04366476227a
