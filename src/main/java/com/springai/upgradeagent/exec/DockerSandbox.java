@@ -64,4 +64,14 @@ public class DockerSandbox {
 
         return result;
     }
+
+    /**
+     * Confirms whether docker is running or not.
+     *
+     * @return {@code true} if docker is running, otherwise {@code false}.
+     */
+    public boolean isDockerRunning() {
+        return commandRunner.run(List.of("docker", "info"), Path.of(".")
+                , Duration.ofSeconds(30)).success();
+    }
 }
