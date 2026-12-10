@@ -1,6 +1,8 @@
 package com.springai.upgradeagent.fix;
 
+import com.springai.upgradeagent.build.TestFailure;
 import com.springai.upgradeagent.knowledge.MigrationKnowledge;
+import com.springai.upgradeagent.tools.ProjectFileTools;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -144,6 +146,63 @@ public class CodeFixer {
 
         if (promptTokens > 7500) {
             log.warn("Prompt is close to num-ctx (8192); the start may have been cut off");
+        }
+
+        return new FixAttempt(response.entity(), promptTokens, completionTokens, took);
+    }
+
+    /**
+     * Asks the model to fix a failing test. Unlike {@code fix}, the model explores the repo
+     * with {@code ProjectFileTools} and chooses which file to change.
+     *
+     * @param repo           The working copy.
+     * @param failure        The failing test and its message, from
+     *                       {@code MavenOutputParser}.
+     * @param surefireReport The first lines of the test's Surefire report
+     *                       (the stack trace).
+     * @param feedback       Why the previous attempt failed, or {@code null} on
+     *                       the first try.
+     *
+     * @return the proposed fix, with token usage and timing
+     */
+    public FixAttempt fixTestFailure(final Path repo
+            , final TestFailure failure
+            , final String surefireReport
+            , final String feedback) {
+        final var start = Instant.now();
+
+        final var response = chatClient.prompt()
+                                       .system(SYSTEM_PROMPT)
+                                       .user(u -> u.text("""
+                                                           A test fails after the migration.
+                                                           Test: {test}
+                                                           Failure: {failure}
+                                                           
+                                                           Surefire report:
+                                                           {report}
+                                                           
+                                                           {feedback}
+                                                           
+                                                           Use the tools to read the test and the code or configuration it depends on.
+                                                           Then return ONE fix. Set "path" to the file that causes the failure. Only change
+                                                           the test itself if it uses an API that no longer exists.
+                                                           """)
+                                                   .param("test", failure.testClass() + "." + failure.testMethod())
+                                                   .param("failure", failure.message())
+                                                   .param("report", surefireReport)
+                                                   .param("feedback", feedback == null ? "" : "Your previous attempt failed: " + feedback))
+                                       .tools(new ProjectFileTools(repo))
+                                       .call()
+                                       .responseEntity(FileFix.class, ChatClient.EntityParamSpec::validateSchema);
+
+        final var took = Duration.between(start, Instant.now());
+        var promptTokens = 0;
+        var completionTokens = 0;
+
+        if (response.response() != null) {
+            final var usage = response.response().getMetadata().getUsage();
+            promptTokens = usage.getPromptTokens();
+            completionTokens = usage.getCompletionTokens();
         }
 
         return new FixAttempt(response.entity(), promptTokens, completionTokens, took);
