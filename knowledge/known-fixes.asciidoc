@@ -1,4 +1,4 @@
-==== Hibernate 7: GenerationTime removed
+== Hibernate 7: GenerationTime removed
 `org.hibernate.annotations.GenerationTime` was removed in Hibernate 7, and
 `@Generated` no longer takes a `GenerationTime` value.
 Error: "cannot find symbol: class GenerationTime" or "cannot find symbol: method value()"
@@ -7,3 +7,16 @@ Fix: on an `@Id` that also has `@GeneratedValue`, `@Generated` is not needed.
 Delete the `@Generated(...)` line and the imports of
 `org.hibernate.annotations.Generated` and `org.hibernate.annotations.GenerationTime`.
 Elsewhere, use `@Generated(event = EventType.INSERT)` with `import org.hibernate.generator.EventType;`.
+
+== Springfox Docket has no direct replacement (springdoc)
+Error: "cannot find symbol: class Docket", "RequestHandlerSelectors", "PathSelectors",
+"DocumentationType" in a Swagger/Springfox configuration class.
+Springfox does not work on Spring Boot 3+. springdoc-openapi documents all controllers
+automatically, so a Docket bean is not needed.
+Fix: replace the whole @Bean method that returns Docket with:
+    @Bean
+    public GroupedOpenApi api() {
+        return GroupedOpenApi.builder().group("api").packagesToScan("<the package passed to RequestHandlerSelectors.basePackage>").build();
+    }
+and add: import org.springdoc.core.models.GroupedOpenApi;
+Remove all springfox.* imports. Remove @EnableSwagger2 if present.
